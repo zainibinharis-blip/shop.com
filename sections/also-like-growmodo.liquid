@@ -1,0 +1,281 @@
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .alike-also-growmodo {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 20px 40px; /* Tambah padding atas sikit untuk title */
+  }
+
+  /* --- STYLING UNTUK TITLE --- */
+  .alg-main-title {
+    font-family: 'Integral CF', sans-serif; /* Set custom font */
+    font-size: 48px; /* Saiz Desktop */
+    font-weight: 900; /* Paling Bold */
+    text-align: left; /* Align kiri */
+    text-transform: uppercase;
+    color: #000000;
+    margin: 0 0 40px 0;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+  
+  .alg-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  @media (max-width: 990px) {
+    .alg-main-title {
+      font-size: 36px; /* Saiz Tablet */
+      margin-bottom: 30px;
+    }
+    .alg-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .alg-main-title {
+      font-size: 28px; /* Saiz Mobile */
+      margin-bottom: 24px;
+    }
+    .alg-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+  }
+
+  .alg-product-card {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    font-family: inherit; /* Font body biasa untuk produk */
+  }
+
+  .alg-image-wrapper {
+    background-color: #f4f4f4;
+    border-radius: 16px;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 16px;
+    overflow: hidden;
+    position: relative;
+    display: block;
+  }
+
+  .alg-image-wrapper img, .alg-image-wrapper svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .alg-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .alg-reviews {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
+  .alg-star {
+    color: #FFC107;
+    width: 14px;
+    height: 14px;
+  }
+  
+  .alg-review-text {
+    font-size: 13px;
+    color: #666;
+    margin-left: 4px;
+  }
+
+  .alg-price-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    flex-wrap: wrap;
+  }
+
+  .alg-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  .alg-compare-price {
+    font-size: 16px;
+    font-weight: 500;
+    color: #999;
+    text-decoration: line-through;
+  }
+
+  .alg-discount-badge {
+    background-color: #FFE5E5;
+    color: #FF4D4D;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 12px;
+    margin-left: 4px;
+  }
+
+  /* --- VIEW ALL BUTTON CSS --- */
+  .alg-view-all-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px; 
+  }
+
+  .alg-view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #111;
+    background-color: transparent;
+    border: 1px solid #E5E5E5; 
+    border-radius: 50px; 
+    padding: 12px 48px; 
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-family: inherit;
+  }
+
+  .alg-view-all-btn:hover {
+    background-color: #f9f9f9;
+    border-color: #d1d1d1;
+  }
+</style>
+
+<div class="alike-also-growmodo">
+  
+  {%- if section.settings.title != blank -%}
+    <h1 class="alg-main-title">{{ section.settings.title }}</h1>
+  {%- endif -%}
+
+  <div class="alg-grid">
+    
+    {%- assign collection = collections[section.settings.collection] -%}
+    {%- assign product_limit = section.settings.products_to_show -%}
+    
+    {%- assign sorted_products = collection.products | sort: 'created_at' -%}
+
+    {%- for product in sorted_products limit: product_limit -%}
+      <a href="{{ product.url }}" class="alg-product-card">
+        
+        <div class="alg-image-wrapper">
+          {%- if product.featured_image != blank -%}
+            <img src="{{ product.featured_image | img_url: '600x600', crop: 'center' }}" alt="{{ product.title | escape }}" loading="lazy">
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag }}
+          {%- endif -%}
+        </div>
+
+        <h3 class="alg-title">{{ product.title }}</h3>
+
+        <div class="alg-reviews">
+          <svg class="alg-star" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="alg-star" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="alg-star" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="alg-star" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="alg-star" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <span class="alg-review-text">4.5/5</span>
+        </div>
+
+        <div class="alg-price-wrapper">
+          <span class="alg-price">{{ product.price | money_without_trailing_zeros }}</span>
+          
+          {%- if product.compare_at_price > product.price -%}
+            <span class="alg-compare-price">{{ product.compare_at_price | money_without_trailing_zeros }}</span>
+            
+            {%- assign discount_amount = product.compare_at_price | minus: product.price -%}
+            {%- assign discount_percentage = discount_amount | times: 100.0 | divided_by: product.compare_at_price | round -%}
+            <span class="alg-discount-badge">-{{ discount_percentage }}%</span>
+          {%- endif -%}
+        </div>
+        
+      </a>
+    {%- else -%}
+      {%- for i in (1..4) -%}
+        <div class="alg-product-card">
+          <div class="alg-image-wrapper">
+            {{ 'product-' | append: i | placeholder_svg_tag }}
+          </div>
+          <h3 class="alg-title">Contoh Produk</h3>
+          <div class="alg-price-wrapper">
+            <span class="alg-price">{{ 12000 | money_without_trailing_zeros }}</span>
+          </div>
+        </div>
+      {%- endfor -%}
+    {%- endfor -%}
+
+  </div>
+
+  {%- if section.settings.show_view_all and collection != blank -%}
+    <div class="alg-view-all-wrapper">
+      <a href="{{ collection.url }}" class="alg-view-all-btn">
+        View All
+      </a>
+    </div>
+  {%- endif -%}
+
+</div>
+
+{% schema %}
+{
+  "name": "A like also - growmodo",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Tajuk Utama",
+      "default": "YOU MIGHT ALSO LIKE"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Pilih Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 16,
+      "step": 4,
+      "default": 4,
+      "label": "Jumlah Produk (Adjustable)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Tunjuk butang 'View All'",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "A like also - growmodo",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

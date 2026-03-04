@@ -1,0 +1,598 @@
+<style>
+  .tabs-growmodo-wrapper {
+    max-width: 1240px;
+    margin: 60px auto;
+    padding: 0 20px;
+    font-family: inherit;
+    color: #111;
+  }
+
+  /* --- TABS HEADER --- */
+  .tgt-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #E5E5E5;
+    margin-bottom: 32px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tgt-header::-webkit-scrollbar { display: none; }
+
+  .tgt-tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 16px 20px;
+    font-size: 18px;
+    color: #666;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .tgt-tab-btn:hover { color: #111; }
+  .tgt-tab-btn.active { color: #111; font-weight: 600; border-bottom-color: #111; }
+
+  .tgt-content-box { display: none; animation: fadeIn 0.4s ease; }
+  .tgt-content-box.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- REVIEWS HEADER ACTIONS --- */
+  .tgt-reviews-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .tgt-reviews-title { font-size: 24px; font-weight: 700; margin: 0; }
+  .tgt-reviews-title span { color: #666; font-weight: 400; font-size: 16px; }
+
+  .tgt-actions { display: flex; align-items: center; gap: 12px; }
+
+  .tgt-btn-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #f4f4f4;
+    border: none;
+    cursor: pointer;
+    color: #111;
+    transition: background 0.2s;
+  }
+  
+  .tgt-btn-icon.is-filtered { background-color: #111; color: #fff; }
+
+  .tgt-select-wrapper { position: relative; display: flex; align-items: center; }
+
+  .tgt-sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0 40px 0 20px;
+    height: 44px;
+    border-radius: 50px;
+    background-color: #f4f4f4;
+    border: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #111;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .tgt-select-wrapper svg {
+    position: absolute;
+    right: 16px;
+    pointer-events: none;
+  }
+
+  .tgt-btn-black {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    height: 44px;
+    border-radius: 50px;
+    background-color: #111;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* --- REVIEWS GRID --- */
+  .tgt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .tgt-card {
+    border: 1px solid #E5E5E5;
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    background: #fff;
+    animation: fadeIn 0.4s ease; /* Animasi bila load more */
+  }
+
+  .tgt-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .tgt-stars { display: flex; gap: 4px; color: #FFC107; }
+  .tgt-stars svg { width: 18px; height: 18px; }
+
+  .tgt-user { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .tgt-user h4 { font-size: 18px; font-weight: 700; margin: 0; }
+  .tgt-verified { width: 20px; height: 20px; }
+
+  .tgt-review-text { font-size: 15px; color: #666; line-height: 1.6; margin: 0 0 20px 0; }
+  .tgt-date { font-size: 14px; color: #999; margin: 0; }
+
+  /* --- LOAD MORE BUTTON --- */
+  .tgt-load-more {
+    text-align: center;
+    margin-top: 40px;
+    display: none; /* Auto-hide, JS akan tunjuk kalau perlu */
+  }
+
+  .tgt-load-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 40px;
+    border-radius: 50px;
+    background-color: transparent;
+    border: 1px solid #E5E5E5;
+    color: #111;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .tgt-load-more-btn:hover { background-color: #f4f4f4; }
+
+  /* --- MODAL WRITE REVIEW --- */
+  .tgt-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .tgt-modal-overlay.show { display: flex; }
+
+  .tgt-modal-box {
+    background: #fff;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 24px;
+    padding: 32px;
+    position: relative;
+    animation: fadeIn 0.3s;
+  }
+
+  .tgt-close-modal {
+    position: absolute;
+    top: 24px; right: 24px;
+    background: none; border: none;
+    font-size: 24px; cursor: pointer; color: #666;
+  }
+
+  .tgt-modal-box h3 { margin: 0 0 24px 0; font-size: 24px; }
+  
+  .tgt-form-group { margin-bottom: 16px; }
+  .tgt-form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+  .tgt-form-group input, .tgt-form-group textarea {
+    width: 100%; padding: 12px 16px;
+    border: 1px solid #ddd; border-radius: 12px;
+    font-family: inherit; outline: none; box-sizing: border-box;
+  }
+  .tgt-form-group textarea { resize: vertical; min-height: 100px; }
+  
+  .tgt-star-selector { display: flex; gap: 8px; cursor: pointer; color: #ddd; }
+  .tgt-star-selector svg { width: 24px; height: 24px; transition: color 0.2s; }
+  .tgt-star-selector svg.active { color: #FFC107; }
+
+  .tgt-submit-btn {
+    width: 100%; padding: 14px; background: #111; color: #fff;
+    border: none; border-radius: 50px; font-size: 16px; font-weight: 600;
+    cursor: pointer; margin-top: 10px;
+  }
+
+  /* --- BASIC CONTENT --- */
+  .tgt-basic-content { color: #666; line-height: 1.8; font-size: 16px; }
+  .tgt-faq-item { border-bottom: 1px solid #E5E5E5; padding: 20px 0; }
+  .tgt-faq-item h4 { color: #111; margin: 0 0 10px 0; font-size: 18px; }
+  .tgt-faq-item p { margin: 0; }
+
+  @media (max-width: 768px) {
+    .tgt-tab-btn { padding: 12px 16px; font-size: 16px; }
+    .tgt-grid { grid-template-columns: 1fr; }
+    .tgt-reviews-top { flex-direction: column; align-items: flex-start; }
+    .tgt-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .tgt-select-wrapper { flex: 1; }
+    .tgt-sort-select { width: 100%; }
+    .tgt-btn-black { flex: 1; width: 100%; text-align: center; }
+  }
+</style>
+
+<div class="tabs-growmodo-wrapper">
+  
+  <div class="tgt-header">
+    <button class="tgt-tab-btn" data-target="tab-details">{{ section.settings.tab_1_title }}</button>
+    <button class="tgt-tab-btn active" data-target="tab-reviews">{{ section.settings.tab_2_title }}</button>
+    <button class="tgt-tab-btn" data-target="tab-faqs">{{ section.settings.tab_3_title }}</button>
+  </div>
+
+  <div id="tab-details" class="tgt-content-box">
+    <div class="tgt-basic-content">
+      {%- if section.settings.use_product_desc -%}
+        {{ product.description }}
+      {%- else -%}
+        {{ section.settings.detail_custom_text }}
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div id="tab-reviews" class="tgt-content-box active">
+    
+    <div class="tgt-reviews-top">
+      <h2 class="tgt-reviews-title">All Reviews <span id="reviewCountDisplay">({{ section.settings.review_count }})</span></h2>
+      
+      <div class="tgt-actions">
+        <button class="tgt-btn-icon" id="btnFilter" title="Filter 5 Stars Only">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V14M4 10V3M12 21V12M12 8V3M20 21V16M20 12V3M1 14H7M9 8H15M17 16H23" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        
+        <div class="tgt-select-wrapper">
+          <select class="tgt-sort-select" id="sortSelect">
+            <option value="latest">Latest</option>
+            <option value="top">Top Rated</option>
+            <option value="last_month">Last Month</option>
+          </select>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9L12 15L18 9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <button class="tgt-btn-black" id="btnOpenReview">Write a Review</button>
+      </div>
+    </div>
+
+    <div class="tgt-grid" id="reviewGrid">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'review' -%}
+          <div class="tgt-card review-item" 
+               data-rating="{{ block.settings.rating }}" 
+               data-date="{{ block.settings.date }}"
+               {{ block.shopify_attributes }}>
+            <div class="tgt-card-top">
+              <div class="tgt-stars">
+                {%- for i in (1..block.settings.rating) -%}
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                {%- endfor -%}
+              </div>
+            </div>
+            
+            <div class="tgt-user">
+              <h4>{{ block.settings.author }}</h4>
+              {%- if block.settings.verified -%}
+                <svg class="tgt-verified" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" fill="#01AB31"/><path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              {%- endif -%}
+            </div>
+
+            <p class="tgt-review-text">"{{ block.settings.text }}"</p>
+            <p class="tgt-date">Posted on <span class="review-date-text">{{ block.settings.date }}</span></p>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.show_load_more -%}
+      <div class="tgt-load-more" id="btnLoadMoreWrapper">
+        <button class="tgt-load-more-btn" id="btnLoadMoreAction">Load more reviews</button>
+      </div>
+    {%- endif -%}
+
+  </div>
+
+  <div id="tab-faqs" class="tgt-content-box">
+    <div class="tgt-basic-content">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'faq' -%}
+          <div class="tgt-faq-item" {{ block.shopify_attributes }}>
+            <h4>{{ block.settings.question }}</h4>
+            <p>{{ block.settings.answer }}</p>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+</div>
+
+<div class="tgt-modal-overlay" id="reviewModal">
+  <div class="tgt-modal-box">
+    <button class="tgt-close-modal" id="closeModal">&times;</button>
+    <h3>Write a Review</h3>
+    
+    <div class="tgt-form-group">
+      <label>Your Rating</label>
+      <div class="tgt-star-selector" id="starInput">
+        <svg data-val="1" class="active" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <svg data-val="2" class="active" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <svg data-val="3" class="active" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <svg data-val="4" class="active" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <svg data-val="5" class="active" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+      </div>
+      <input type="hidden" id="rvwRating" value="5">
+    </div>
+
+    <div class="tgt-form-group">
+      <label>Your Name</label>
+      <input type="text" id="rvwName" placeholder="e.g. John Doe" required>
+    </div>
+
+    <div class="tgt-form-group">
+      <label>Your Review</label>
+      <textarea id="rvwText" placeholder="What do you think about this product?" required></textarea>
+    </div>
+
+    <button class="tgt-submit-btn" id="btnSubmitReview">Submit Review</button>
+  </div>
+</div>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    
+    // 1. TABS LOGIC
+    const tabBtns = document.querySelectorAll('.tgt-tab-btn');
+    const tabContents = document.querySelectorAll('.tgt-content-box');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+      });
+    });
+
+    // 2. MODAL & STAR SELECTOR LOGIC
+    const modal = document.getElementById('reviewModal');
+    const btnOpen = document.getElementById('btnOpenReview');
+    const btnClose = document.getElementById('closeModal');
+    const stars = document.querySelectorAll('#starInput svg');
+    const ratingInput = document.getElementById('rvwRating');
+
+    btnOpen.addEventListener('click', () => modal.classList.add('show'));
+    btnClose.addEventListener('click', () => modal.classList.remove('show'));
+    window.addEventListener('click', (e) => { if(e.target == modal) modal.classList.remove('show'); });
+
+    stars.forEach(star => {
+      star.addEventListener('click', function() {
+        const val = this.getAttribute('data-val');
+        ratingInput.value = val;
+        stars.forEach(s => {
+          if(parseInt(s.getAttribute('data-val')) <= parseInt(val)) s.classList.add('active');
+          else s.classList.remove('active');
+        });
+      });
+    });
+
+    // 3. LOGIC UNTUK FILTER, SORT & LOAD MORE
+    const grid = document.getElementById('reviewGrid');
+    const btnFilter = document.getElementById('btnFilter');
+    const sortSelect = document.getElementById('sortSelect');
+    const loadMoreWrapper = document.getElementById('btnLoadMoreWrapper');
+    const loadMoreBtn = document.getElementById('btnLoadMoreAction');
+    
+    let isFiltered = false;
+    let itemsToShow = 4; // Tunjuk 4 review sahaja mula-mula
+
+    function applyVisibilityAndSort() {
+      const items = Array.from(grid.getElementsByClassName('review-item'));
+      const criteria = sortSelect.value;
+
+      // Susun (Sort)
+      items.sort((a, b) => {
+        const ratingA = parseInt(a.getAttribute('data-rating'));
+        const ratingB = parseInt(b.getAttribute('data-rating'));
+        const dateA = new Date(a.getAttribute('data-date')).getTime() || 0;
+        const dateB = new Date(b.getAttribute('data-date')).getTime() || 0;
+
+        if(criteria === 'top') return ratingB - ratingA;
+        if(criteria === 'latest' || criteria === 'last_month') return dateB - dateA;
+      });
+
+      grid.innerHTML = '';
+      let visibleCount = 0;
+
+      items.forEach(item => {
+        let shouldShow = true;
+
+        // Filter 5 Bintang sahaja
+        if(isFiltered && item.getAttribute('data-rating') != '5') shouldShow = false;
+
+        // Filter bulan lepas sahaja
+        if(criteria === 'last_month') {
+          const itemDate = new Date(item.getAttribute('data-date'));
+          const thirtyDaysAgo = new Date();
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+          if(itemDate < thirtyDaysAgo) shouldShow = false;
+        }
+
+        if(shouldShow) {
+          if(visibleCount < itemsToShow) {
+            item.style.display = 'block';
+          } else {
+            item.style.display = 'none'; // Sembunyikan yang lebih dari kuota "Load More"
+          }
+          visibleCount++;
+        } else {
+          item.style.display = 'none';
+        }
+        grid.appendChild(item);
+      });
+
+      // Show/Hide Butang Load More
+      if(loadMoreWrapper) {
+        if(visibleCount <= itemsToShow) {
+          loadMoreWrapper.style.display = 'none';
+        } else {
+          loadMoreWrapper.style.display = 'block';
+        }
+      }
+    }
+
+    // Initialize bila page load
+    applyVisibilityAndSort();
+
+    // Event Klik Filter
+    btnFilter.addEventListener('click', function() {
+      isFiltered = !isFiltered;
+      this.classList.toggle('is-filtered');
+      itemsToShow = 4; // Reset tunjuk 4 je bila tukar filter
+      applyVisibilityAndSort();
+    });
+
+    // Event Tukar Sort
+    sortSelect.addEventListener('change', function() {
+      itemsToShow = 4; // Reset tunjuk 4 je bila tukar sort
+      applyVisibilityAndSort();
+    });
+
+    // Event Klik Load More
+    if(loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', function() {
+        itemsToShow += 4; // Tambah kuota tunjuk 4 lagi
+        applyVisibilityAndSort();
+      });
+    }
+
+    // 4. SUBMIT REVIEW LOGIC
+    const btnSubmit = document.getElementById('btnSubmitReview');
+    const countDisplay = document.getElementById('reviewCountDisplay');
+    let currentCount = parseInt("{{ section.settings.review_count }}");
+
+    btnSubmit.addEventListener('click', function() {
+      const name = document.getElementById('rvwName').value;
+      const text = document.getElementById('rvwText').value;
+      const rating = parseInt(ratingInput.value);
+      
+      if(!name || !text) { alert('Sila isikan nama dan review anda.'); return; }
+
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      const today = new Date().toLocaleDateString('en-US', options);
+
+      let starsHTML = '';
+      for(let i=0; i<rating; i++){
+        starsHTML += '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
+      }
+
+      const newCard = document.createElement('div');
+      newCard.className = 'tgt-card review-item';
+      newCard.setAttribute('data-rating', rating);
+      newCard.setAttribute('data-date', today);
+      newCard.innerHTML = `
+        <div class="tgt-card-top"><div class="tgt-stars">${starsHTML}</div></div>
+        <div class="tgt-user">
+          <h4>${name}</h4>
+          <svg class="tgt-verified" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#01AB31"/><path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="tgt-review-text">"${text}"</p>
+        <p class="tgt-date">Posted on <span class="review-date-text">${today}</span></p>
+      `;
+
+      grid.prepend(newCard);
+      
+      currentCount++;
+      countDisplay.innerText = `(${currentCount})`;
+
+      document.getElementById('rvwName').value = '';
+      document.getElementById('rvwText').value = '';
+      modal.classList.remove('show');
+      
+      sortSelect.value = 'latest';
+      itemsToShow = 4;
+      applyVisibilityAndSort();
+    });
+
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product Tabs Growmodo",
+  "settings": [
+    { "type": "text", "id": "tab_1_title", "label": "Tajuk Tab 1", "default": "Product Details" },
+    { "type": "checkbox", "id": "use_product_desc", "label": "Guna Product Description Shopify?", "default": false },
+    { "type": "richtext", "id": "detail_custom_text", "label": "Teks Custom Tab 1", "default": "<p>Our t-shirts are made from 100% premium cotton.</p>" },
+    { "type": "text", "id": "tab_2_title", "label": "Tajuk Tab 2", "default": "Rating & Reviews" },
+    { "type": "text", "id": "review_count", "label": "Jumlah Total Review Asal", "default": "451" },
+    { "type": "checkbox", "id": "show_load_more", "label": "Tunjuk Butang 'Load more reviews'", "default": true },
+    { "type": "text", "id": "tab_3_title", "label": "Tajuk Tab 3", "default": "FAQs" }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review Card",
+      "settings": [
+        { "type": "text", "id": "author", "label": "Nama", "default": "Samantha D." },
+        { "type": "checkbox", "id": "verified", "label": "Verified Buyer", "default": true },
+        { "type": "range", "id": "rating", "min": 1, "max": 5, "step": 1, "default": 5, "label": "Bintang" },
+        { "type": "textarea", "id": "text", "label": "Review", "default": "I absolutely love this t-shirt!" },
+        { "type": "text", "id": "date", "label": "Tarikh (Mesti format: August 14, 2023)", "default": "August 14, 2023" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "FAQ Item",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Soalan", "default": "How long does shipping take?" },
+        { "type": "textarea", "id": "answer", "label": "Jawapan", "default": "Shipping usually takes 3-5 business days." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Tabs Growmodo",
+      "category": "Product",
+      "blocks": [
+        { "type": "review", "settings": { "author": "Samantha D.", "rating": 5, "text": "I absolutely love this t-shirt! The design is unique...", "date": "August 14, 2023" }},
+        { "type": "review", "settings": { "author": "Alex M.", "rating": 4, "text": "The t-shirt exceeded my expectations! The colors are vibrant...", "date": "August 15, 2023" }},
+        { "type": "review", "settings": { "author": "Ethan R.", "rating": 5, "text": "This t-shirt is a must-have for anyone who appreciates good design.", "date": "August 16, 2023" }},
+        { "type": "review", "settings": { "author": "Olivia P.", "rating": 5, "text": "As a UI/UX enthusiast, I value simplicity...", "date": "August 17, 2023" }},
+        { "type": "review", "settings": { "author": "Zaini H.", "rating": 5, "text": "Quality is top notch! Very comfortable for daily wear.", "date": "January 10, 2024" }}
+      ]
+    }
+  ]
+}
+{% endschema %}

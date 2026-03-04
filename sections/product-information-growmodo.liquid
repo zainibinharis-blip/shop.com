@@ -1,0 +1,364 @@
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .cpm-wrapper {
+    max-width: 1240px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: inherit;
+    color: #111;
+  }
+
+  .cpm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Separuh gambar, separuh info */
+    gap: 60px;
+  }
+
+  /* --- LEFT: GALLERY --- */
+  .cpm-gallery {
+    display: flex;
+    gap: 20px;
+    height: 600px; /* Ketinggian tetap untuk gallery */
+  }
+
+  .cpm-thumbnails {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 120px;
+    overflow-y: auto;
+    /* Sembunyi scrollbar */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .cpm-thumbnails::-webkit-scrollbar { display: none; }
+
+  .cpm-thumb-item {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #F0F0F0;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .cpm-thumb-item.active { border-color: #111; }
+  .cpm-thumb-item img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+
+  .cpm-main-image {
+    flex: 1;
+    background: #F0F0F0;
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cpm-main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+  }
+
+  /* --- RIGHT: INFO --- */
+  .cpm-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cpm-title {
+    font-family: 'Integral CF', sans-serif; /* Guna font H1 yang kau nak tu */
+    font-size: 40px;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.1;
+    margin: 0 0 16px 0;
+    letter-spacing: -1px;
+  }
+
+  .cpm-reviews { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+  .cpm-stars { display: flex; color: #FFC107; gap: 4px; }
+  .cpm-stars svg { width: 20px; height: 20px; }
+  .cpm-review-text { font-size: 14px; color: #666; }
+
+  .cpm-price-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .cpm-price { font-size: 32px; font-weight: 700; }
+  .cpm-compare { font-size: 24px; color: #999; text-decoration: line-through; font-weight: 500; }
+  .cpm-badge { background: #FFE5E5; color: #FF4D4D; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; }
+
+  .cpm-desc { font-size: 16px; color: #666; line-height: 1.6; margin-bottom: 32px; }
+
+  .cpm-divider { border-top: 1px solid #E5E5E5; margin: 24px 0; }
+
+  /* --- VARIANTS (COLOR & SIZE) --- */
+  .cpm-option-name { font-size: 16px; color: #666; margin-bottom: 12px; display: block; }
+  
+  .cpm-swatch-wrap { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cpm-swatch-wrap input[type="radio"] { display: none; }
+
+  /* Color Circles */
+  .cpm-color-label {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  /* Cincin border luar bila selected */
+  .cpm-swatch-wrap input[type="radio"]:checked + .cpm-color-label {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #111;
+  }
+  .cpm-color-label svg { width: 16px; height: 16px; color: #fff; display: none; }
+  .cpm-swatch-wrap input[type="radio"]:checked + .cpm-color-label svg { display: block; }
+
+  /* Size Pills */
+  .cpm-size-label {
+    padding: 12px 24px;
+    background: #F0F0F0;
+    color: #666;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .cpm-swatch-wrap input[type="radio"]:checked + .cpm-size-label {
+    background: #111; color: #fff;
+  }
+
+  /* --- ADD TO CART ROW --- */
+  .cpm-bottom-row { display: flex; gap: 16px; margin-top: 32px; }
+  
+  .cpm-qty-box {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #F0F0F0; border-radius: 50px;
+    padding: 0 20px; width: 140px; height: 56px;
+  }
+  .cpm-qty-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #111; }
+  .cpm-qty-input { width: 40px; text-align: center; background: none; border: none; font-size: 16px; font-weight: 600; outline: none; -webkit-appearance: none; }
+  
+  .cpm-add-btn {
+    flex: 1; height: 56px;
+    background: #111; color: #fff;
+    border: none; border-radius: 50px;
+    font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .cpm-add-btn:hover { background: #333; }
+  .cpm-add-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* --- RESPONSIVE --- */
+  @media (max-width: 990px) {
+    .cpm-grid { grid-template-columns: 1fr; gap: 40px; }
+    .cpm-gallery { flex-direction: column-reverse; height: auto; }
+    .cpm-thumbnails { flex-direction: row; width: 100%; height: 80px; }
+    .cpm-thumb-item { width: 80px; flex-shrink: 0; }
+    .cpm-main-image { aspect-ratio: 4/5; }
+    .cpm-title { font-size: 32px; }
+  }
+</style>
+
+<div class="cpm-wrapper">
+  <div class="cpm-grid">
+    
+    <div class="cpm-gallery">
+      <div class="cpm-thumbnails">
+        {%- for media in product.media -%}
+          <div class="cpm-thumb-item {% if forloop.first %}active{% endif %}" onclick="changeMainImage('{{ media | img_url: 'master' }}', this)">
+            <img src="{{ media | img_url: '200x200', crop: 'center' }}" alt="{{ media.alt | escape }}">
+          </div>
+        {%- endfor -%}
+      </div>
+      <div class="cpm-main-image">
+        <img id="CpmMainImage" src="{{ product.featured_media | img_url: 'master' }}" alt="{{ product.title | escape }}">
+      </div>
+    </div>
+
+    <div class="cpm-info">
+      <h1 class="cpm-title">{{ product.title }}</h1>
+      
+      <div class="cpm-reviews">
+        <div class="cpm-stars">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </div>
+        <span class="cpm-review-text">4.5/5</span>
+      </div>
+
+      <div class="cpm-price-wrap">
+        <span class="cpm-price" id="CpmPrice">{{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}</span>
+        {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
+          <span class="cpm-compare" id="CpmComparePrice">{{ product.selected_or_first_available_variant.compare_at_price | money_without_trailing_zeros }}</span>
+          
+          {%- assign discount = product.selected_or_first_available_variant.compare_at_price | minus: product.selected_or_first_available_variant.price | times: 100.0 | divided_by: product.selected_or_first_available_variant.compare_at_price | round -%}
+          <span class="cpm-badge" id="CpmBadge">-{{ discount }}%</span>
+        {%- endif -%}
+      </div>
+
+      <div class="cpm-desc">
+        {{ product.description | strip_html | truncatewords: 35 }}
+      </div>
+
+      {% form 'product', product, id: 'CpmProductForm' %}
+        
+        <select name="id" id="CpmVariantSelect" style="display:none;">
+          {% for variant in product.variants %}
+            <option value="{{ variant.id }}" 
+              {% if variant == product.selected_or_first_available_variant %}selected="selected"{% endif %}
+              data-price="{{ variant.price | money_without_trailing_zeros }}"
+              data-compare="{{ variant.compare_at_price | money_without_trailing_zeros }}"
+              data-available="{{ variant.available }}">
+              {{ variant.title }}
+            </option>
+          {% endfor %}
+        </select>
+
+        {%- unless product.has_only_default_variant -%}
+          {%- for option in product.options_with_values -%}
+            
+            <div class="cpm-divider"></div>
+            <span class="cpm-option-name">Select {{ option.name }}</span>
+            <div class="cpm-swatch-wrap">
+              
+              {%- for value in option.values -%}
+                {%- assign option_index = forloop.index -%}
+                
+                <input type="radio" id="Option-{{ section.id }}-{{ option.position }}-{{ value | escape }}" 
+                       name="options[{{ option.name | escape }}]" 
+                       value="{{ value | escape }}"
+                       class="cpm-variant-radio"
+                       data-position="{{ option.position }}"
+                       {% if option.selected_value == value %}checked{% endif %}>
+                
+                {%- assign downcased_name = option.name | downcase -%}
+                {%- if downcased_name == 'color' or downcased_name == 'colour' or downcased_name == 'warna' -%}
+                  {%- assign color_code = value | downcase | replace: ' ', '' -%}
+                  {%- if color_code == 'khaki' -%} {%- assign color_code = '#8B8378' -%} {%- endif -%}
+                  {%- if color_code == 'olive' -%} {%- assign color_code = '#556B2F' -%} {%- endif -%}
+                  
+                  <label for="Option-{{ section.id }}-{{ option.position }}-{{ value | escape }}" 
+                         class="cpm-color-label" 
+                         style="background-color: {{ color_code }};" title="{{ value }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </label>
+                {%- else -%}
+                  <label for="Option-{{ section.id }}-{{ option.position }}-{{ value | escape }}" class="cpm-size-label">
+                    {{ value }}
+                  </label>
+                {%- endif -%}
+
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+        {%- endunless -%}
+        
+        <div class="cpm-divider"></div>
+
+        <div class="cpm-bottom-row">
+          <div class="cpm-qty-box">
+            <button type="button" class="cpm-qty-btn" onclick="updateQty(-1)">−</button>
+            <input type="number" name="quantity" id="CpmQty" class="cpm-qty-input" value="1" min="1">
+            <button type="button" class="cpm-qty-btn" onclick="updateQty(1)">+</button>
+          </div>
+          
+          <button type="submit" class="cpm-add-btn" id="CpmSubmitBtn">
+            Add to Cart
+          </button>
+        </div>
+
+      {% endform %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // JSON data untuk check variant combinations
+  const productVariants = {{ product.variants | json }};
+  
+  // 1. Fungsi Tukar Gambar Gallery
+  function changeMainImage(imgUrl, thumbElement) {
+    document.getElementById('CpmMainImage').src = imgUrl;
+    // Buang class active dari semua thumbnail
+    document.querySelectorAll('.cpm-thumb-item').forEach(el => el.classList.remove('active'));
+    // Tambah active ke thumbnail yang di klik
+    thumbElement.classList.add('active');
+  }
+
+  // 2. Fungsi Butang Quantity (+/-)
+  function updateQty(change) {
+    const input = document.getElementById('CpmQty');
+    let currentVal = parseInt(input.value) || 1;
+    let newVal = currentVal + change;
+    if (newVal < 1) newVal = 1;
+    input.value = newVal;
+  }
+
+  // 3. Logic Tukar Variant (Color / Size)
+  document.querySelectorAll('.cpm-variant-radio').forEach(radio => {
+    radio.addEventListener('change', function() {
+      
+      // Ambil array pilihan yang user dah tick
+      let selectedOptions = [];
+      document.querySelectorAll('.cpm-variant-radio:checked').forEach(checkedRadio => {
+        selectedOptions.push(checkedRadio.value);
+      });
+
+      // Cari variant dalam JSON yang sepadan dengan array selectedOptions
+      let matchedVariant = productVariants.find(variant => {
+        return variant.options.every((val, index) => val === selectedOptions[index]);
+      });
+
+      const btnSubmit = document.getElementById('CpmSubmitBtn');
+      const priceDisplay = document.getElementById('CpmPrice');
+      const hiddenSelect = document.getElementById('CpmVariantSelect');
+
+      if (matchedVariant) {
+        // Update hidden input ID (Penting untuk Add to Cart berfungsi)
+        hiddenSelect.value = matchedVariant.id;
+        
+        // Update Harga
+        priceDisplay.innerText = '$' + (matchedVariant.price / 100).toFixed(0); 
+
+        // Update Availability Butang
+        if (matchedVariant.available) {
+          btnSubmit.innerText = 'Add to Cart';
+          btnSubmit.disabled = false;
+        } else {
+          btnSubmit.innerText = 'Sold Out';
+          btnSubmit.disabled = true;
+        }
+
+        // Kalau variant tu ada gambar spesifik, tukar gambar utama
+        if (matchedVariant.featured_image) {
+          document.getElementById('CpmMainImage').src = matchedVariant.featured_image.src;
+        }
+
+      } else {
+        // Kalau kombinasi warna & saiz tu tak wujud
+        btnSubmit.innerText = 'Unavailable';
+        btnSubmit.disabled = true;
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product Main Growmodo",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Product Main Growmodo",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,195 @@
+<style>
+  .newsletter-float-section {
+    position: relative;
+    z-index: 10; /* Pastikan duduk atas footer */
+    padding: 0 20px;
+    max-width: 1240px;
+    margin: 0 auto;
+    /* Slider setting untuk adjust kedudukan overlap */
+    margin-bottom: -{{ section.settings.overlap_amount }}px; 
+  }
+
+  .nf-black-box {
+    background-color: #000000;
+    border-radius: 20px;
+    padding: 36px 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  .nf-title {
+    flex: 1;
+    color: #ffffff;
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 0;
+    text-transform: uppercase;
+    font-family: inherit;
+    letter-spacing: -1px;
+  }
+
+  .nf-form-wrapper {
+    flex: 0 0 350px;
+    width: 100%;
+  }
+
+  /* Target terus pada form tag Shopify supaya gap kemas */
+  .nf-form-wrapper form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px; /* Jarak antara input dan butang */
+    width: 100%;
+    margin: 0;
+  }
+
+  /* Styling Input Container */
+  .nf-input-group {
+    position: relative;
+    width: 100%;
+  }
+
+  .nf-input-group svg {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    color: #999;
+    z-index: 2;
+  }
+
+  /* Kunci saiz dan padding supaya Input dan Button 100% sama */
+  .nf-input, .nf-submit-btn {
+    box-sizing: border-box;
+    width: 100%;
+    height: 52px; /* Ketinggian dikunci sama rata */
+    border-radius: 50px;
+    border: none;
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .nf-input {
+    padding: 0 20px 0 56px; /* Tolak teks ke kanan sikit lepas icon */
+    background-color: #ffffff;
+    color: #111;
+  }
+
+  .nf-input::placeholder {
+    color: #999;
+  }
+
+  .nf-submit-btn {
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .nf-submit-btn:hover {
+    background-color: #f0f0f0;
+    transform: translateY(-1px);
+  }
+
+  /* RESPONSIVE MOBILE */
+  @media (max-width: 990px) {
+    .nf-black-box {
+      flex-direction: column;
+      padding: 40px 24px;
+      text-align: center;
+      gap: 30px;
+    }
+    
+    .nf-title {
+      font-size: 32px;
+    }
+    
+    .nf-form-wrapper {
+      flex: none;
+      width: 100%;
+      max-width: 400px; /* Elak butang jadi terlampau memanjang kat tablet */
+      margin: 0 auto;
+    }
+    
+    .newsletter-float-section {
+       margin-bottom: -{{ section.settings.overlap_amount | divided_by: 1.5 }}px;
+    }
+  }
+</style>
+
+<div class="newsletter-float-section">
+  <div class="nf-black-box">
+    
+    <h2 class="nf-title">
+      {{ section.settings.title | default: "STAY UP TO DATE ABOUT OUR LATEST OFFERS" }}
+    </h2>
+
+    <div class="nf-form-wrapper">
+      {% form 'customer' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        
+        <div class="nf-input-group">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+          </svg>
+          <input 
+            type="email" 
+            name="contact[email]" 
+            class="nf-input" 
+            placeholder="Enter your email address" 
+            required
+          >
+        </div>
+
+        <button type="submit" class="nf-submit-btn">
+          Subscribe to Newsletter
+        </button>
+
+        {% if form.posted_successfully? %}
+          <p style="color: #fff; margin-top: 10px; font-size: 14px; text-align: center;">Terima kasih! Anda telah melanggan.</p>
+        {% endif %}
+      {% endform %}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Newsletter Floating",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Tajuk",
+      "default": "STAY UP TO DATE ABOUT OUR LATEST OFFERS"
+    },
+    {
+      "type": "range",
+      "id": "overlap_amount",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Ketinggian Overlap (Masuk Footer)",
+      "default": 80,
+      "info": "Adjust slider ni untuk tolak block ni masuk ke dalam footer."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter Floating",
+      "category": "Promotional"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,221 @@
+<style>
+  .testi-growmodo-wrapper {
+    padding: 60px 0;
+    background-color: #fff;
+    overflow: hidden; /* Sembunyikan scrollbar dan elemen yang terkeluar */
+    width: 100%;
+  }
+
+  /* --- TRACK & CARD LAYOUT --- */
+  .tg-track {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+    padding: 10px 0; /* Ruang sikit untuk elak border kena potong */
+  }
+
+  .tg-card {
+    width: 400px; /* Saiz tetap untuk desktop */
+    flex-shrink: 0; /* Halang kotak jadi penyek */
+    border: 1px solid #E5E5E5; /* Border kelabu nipis */
+    border-radius: 20px; /* Bucu bulat */
+    padding: 32px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* --- KANDUNGAN DALAM CARD --- */
+  .tg-stars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tg-stars svg {
+    width: 20px;
+    height: 20px;
+    color: #FFC107; /* Warna kuning emas */
+  }
+
+  .tg-user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tg-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111;
+    margin: 0;
+  }
+
+  .tg-verified {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tg-text {
+    font-size: 16px;
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* --- DESKTOP: SLIDE PERLAHAN (MARQUEE) --- */
+  @media (min-width: 769px) {
+    .tg-track {
+      /* Kelajuan slide bergantung pada setting 'speed' */
+      animation: marqueeScroll {{ section.settings.slide_speed }}s linear infinite;
+    }
+    
+    .tg-track:hover {
+      animation-play-state: paused; /* Berhenti bila mouse hover */
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      /* Matematik ngam-ngam untuk infiniti loop tanpa jump */
+      100% { transform: translateX(calc(-50% - 12px)); } 
+    }
+  }
+
+  /* --- MOBILE: SWIPE GUNA JARI --- */
+  @media (max-width: 768px) {
+    .tg-track {
+      width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 10px 20px; /* Tambah padding kiri kanan */
+      animation: none; /* Tutup auto-slide */
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .tg-track::-webkit-scrollbar {
+      display: none; /* Sembunyikan scrollbar hodoh */
+    }
+    
+    .tg-card {
+      width: 85vw; /* Ngam-ngam skrin mobile */
+      min-width: 300px;
+      padding: 24px;
+      scroll-snap-align: center; /* Snap kat tengah bila slide */
+    }
+
+    /* Sembunyikan kad duplicate di mobile (sebab tak perlukan infiniti loop manual) */
+    .tg-card.is-duplicate {
+      display: none;
+    }
+  }
+</style>
+
+<div class="testi-growmodo-wrapper">
+  <div class="tg-track">
+    
+    {%- for block in section.blocks -%}
+      <div class="tg-card" {{ block.shopify_attributes }}>
+        
+        <div class="tg-stars">
+          {%- for i in (1..block.settings.rating) -%}
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          {%- endfor -%}
+        </div>
+
+        <div class="tg-user-info">
+          <h4 class="tg-name">{{ block.settings.author_name }}</h4>
+          <svg class="tg-verified" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#01AB31"/>
+            <path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <p class="tg-text">"{{ block.settings.text }}"</p>
+        
+      </div>
+    {%- endfor -%}
+
+    {%- for block in section.blocks -%}
+      <div class="tg-card is-duplicate">
+        
+        <div class="tg-stars">
+          {%- for i in (1..block.settings.rating) -%}
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          {%- endfor -%}
+        </div>
+
+        <div class="tg-user-info">
+          <h4 class="tg-name">{{ block.settings.author_name }}</h4>
+          <svg class="tg-verified" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#01AB31"/>
+            <path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <p class="tg-text">"{{ block.settings.text }}"</p>
+        
+      </div>
+    {%- endfor -%}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Testimonial Growmodo",
+  "settings": [
+    {
+      "type": "range",
+      "id": "slide_speed",
+      "min": 20,
+      "max": 80,
+      "step": 5,
+      "default": 40,
+      "label": "Kelajuan Slide Desktop (Saat)",
+      "info": "Makin rendah nombor, makin laju dia gerak."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Nama Pelanggan",
+          "default": "Sarah M."
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5,
+          "label": "Jumlah Bintang"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Komen Pelanggan",
+          "default": "I'm blown away by the quality and style of the clothes I received. Every piece I've bought has exceeded my expectations."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonial Growmodo",
+      "category": "Custom",
+      "blocks": [
+        { "type": "testimonial" },
+        { "type": "testimonial" },
+        { "type": "testimonial" },
+        { "type": "testimonial" }
+      ]
+    }
+  ]
+}
+{% endschema %}
